@@ -6309,3 +6309,15 @@ BF16 专家结果。固定归约布局后，使用实际权重与已采集输入
 处理完整批次。真机对照和服务复验显式使用了 `SGLANG_MINIMAX_BATCH_INVARIANT_ROUTER=1`。
 插件缺省为 `0`。启动注册回归覆盖缺省、显式 `1` 和显式 `0` 分别搭配原 GEMV 开关的六种
 组合，逐项检查注册目标和绑定参数。[配置说明](configuration.md#minimax-moe-路由精度回放)
+
+## 2026-12-03 · DAS !27 的 Mooncake load-back 与提前发送
+
+来源为 DAS MR !27 合入点 `00d6c63895`。目标基线为 official v0.5.22
+`baa9befa3815`、adapter `1573258`、plugin `e77c086`。
+`mooncake_load_back.py` 复用目标宿主的请求私有槽位与完成裁决。
+构造每个组件和提交队列后同步各 rank 的结论，失败时取消已入队任务并
+回滚分配。PD 提前发送检查 request-private 外部加载状态，保留 staging
+第一次记录的前缀边界。现有 P/D drain、ACK 和退队生命周期继续负责回收。
+
+Windows Python 3.13 上通过 4 项目标行为测试和 9 项现有 PD 退队契约检查。
+真实 Hook apply、HCU collective、Mooncake 原生传输与生成路径需在目标镜像验证。
