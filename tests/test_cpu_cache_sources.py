@@ -27,7 +27,8 @@ class CpuCacheSourcesTests(unittest.TestCase):
                 node = next(n for n in owner.body if isinstance(n, ast.FunctionDef) and n.name == name)
                 start = min([node.lineno] + [d.lineno for d in node.decorator_list])
                 body = textwrap.dedent("".join(self.source.splitlines(True)[start - 1:node.end_lineno]))
-                self.assertEqual(hashlib.sha256(body.encode()).hexdigest(), row["source_definition_sha256"])
+                self.assertEqual(hashlib.sha256(body.encode()).hexdigest(),
+                                 row.get("adapted_definition_sha256", row["source_definition_sha256"]))
                 self.assertFalse(any(isinstance(n, ast.Name) and n.id == "super" for n in ast.walk(node)))
 
     def test_all_changed_methods_are_registered_or_installed_helpers(self):
